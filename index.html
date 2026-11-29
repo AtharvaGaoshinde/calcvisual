@@ -212,6 +212,7 @@ zh:{sub:"数学天文台",ana:"分析",type:"类型",roots:"零点",crit:"临界
 let lang='en';const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
 const $=s=>document.querySelector(s);
 const fmt=n=>Number.isFinite(n)?String(+n.toPrecision(4)):'—';
+const esc=v=>String(v).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'})[c]);
 const pretty=s=>s.replace(/\^2/g,'²').replace(/\^3/g,'³').replace(/ \* /g,'·').replace(/\bpi\b/g,'π');
 const sup=['','','²'];
 
@@ -366,7 +367,7 @@ function getRC2(){const f=st.f,gx=cmp(st.node,'x'),gy=cmp(st.node,'y');let fxx,f
       out.push({x,y,z:f(x,y),k:D<-1e-9?'sadl':D>1e-9?(h.a>0?'min':'max'):'infl'})}}
   return out.sort((p,q)=>p.x-q.x||p.y-q.y)}
 $('#an').addEventListener('click',e=>{if(!e.target.closest('#rc')||!st)return;
-  const nm={sadl:t('sp'),min:t('mn'),max:t('mx'),infl:t('si')},L=s=>`<div class="cp"><b>${s}</b></div>`,more=n=>n>24?L(`+${n-24}`):'';let h='';
+  const nm={sadl:t('sp'),min:t('mn'),max:t('mx'),infl:t('si')},L=s=>`<div class="cp"><b>${esc(s)}</b></div>`,more=n=>n>24?L(`+${n-24}`):'';let h='';
   if(st.kind==='f1'){const r=getRC1();PTS=r;
     h=`<h2>${t('roots')}</h2>`+(r.roots.length?r.roots.slice(0,24).map(x=>L(`x = ${fmt6(x)}`)).join('')+more(r.roots.length):L(t('nonef')))+`<h2>${t('crit')}</h2>`+(r.crit.length?r.crit.slice(0,24).map(p=>L(`${nm[p.k]} → ${fmt6(p.x)}, ${fmt6(p.y)}`)).join('')+more(r.crit.length):L(t('nonef')))+`<div class="hint">x ∈ [−20, 20]</div>`}
   else if(st.kind==='f2'){const c=getRC2();PTS={roots:[],crit:c};
@@ -375,7 +376,7 @@ $('#an').addEventListener('click',e=>{if(!e.target.closest('#rc')||!st)return;
 
 const sdn=(node,v)=>{try{return math.simplify(math.derivative(node,v))}catch(e){return null}};
 const Sx=n=>n?pretty(n.toString()):'—';
-const Lr=(o,k,v)=>o.push(`<div class="r"><span>${k}</span><b>${v}</b></div>`);
+const Lr=(o,k,v)=>o.push(`<div class="r"><span>${esc(k)}</span><b>${esc(v)}</b></div>`);
 const AN={
   fractal:o=>{Lr(o,t('type'),st.julia?`Julia set, c = ${fmt6(st.julia[0])} + ${fmt6(st.julia[1])}i`:'Mandelbrot set, z → z² + c');Lr(o,'Escape radius','2');Lr(o,'Tip','pinch or scroll to zoom in')},
   sys3:o=>{Lr(o,t('type'),'3D dynamical system (RK4 path)');['x','y','z'].forEach((v,i)=>Lr(o,`d${v}/dt`,Sx(st.nodes[i])))},
@@ -400,19 +401,19 @@ function type1(){const s=st.node.toString();
   try{let n=st.node;for(let k=0;k<4;k++){n=math.simplify(math.derivative(n,'x'));if(!/\bx\b/.test(n.toString()))return[t('linear'),t('parabola'),t('cubic'),t('poly')][k]}}catch(e){}
   return t('general')}
 function analyze(){
-  PTS=null;const o=[],row=(k,v)=>o.push(`<div class="r"><span>${t(k)}</span><b>${v}</b></div>`);
+  PTS=null;const o=[],row=(k,v)=>o.push(`<div class="r"><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`),rowH=(k,h)=>o.push(`<div class="r"><span>${esc(t(k))}</span><b>${h}</b></div>`);
   o.push(`<h2>${t('ana')}</h2>`);
   if(st.kind==='norm'){const{mu,sd}=st;row('type',t('normal'));row('mean',fmt(mu));row('sd',fmt(sd));row('var',fmt(sd*sd));
     o.push(`<div class="r"><span>P(μ±σ)</span><b>68.27%</b></div><div class="r"><span>P(μ±2σ)</span><b>95.45%</b></div><div class="r"><span>peak</span><b>${fmt(1/(sd*Math.sqrt(2*Math.PI)))}</b></div>`)}
   else if(st.kind==='mat'){const{A,n}=st;row('type',`${t('matrix')} ${n}×${n}`);
     row('det',fmt(math.det(A)));
-    try{row('inv',math.inv(A).map(r=>'['+r.map(fmt).join(', ')+']').join('<br>'))}catch(e){row('inv',t('sing'))}
+    try{rowH('inv',math.inv(A).map(r=>esc('['+r.map(fmt).join(', ')+']')).join('<br>'))}catch(e){row('inv',t('sing'))}
     try{let v=math.eigs(A).values;v=v.toArray?v.toArray():v;row('eig',v.map(c=>math.format(c,{precision:4})).join(', '))}catch(e){}
     if(n===4)o.push(`<div class="r"><span>4D</span><b>tesseract → 3D (w-perspective)</b></div>`)}
   else if(AN[st.kind]){AN[st.kind](o)}
   else if(st.kind==='f1'){const f=st.f;row('type',type1());
-    const a=deriv(st.node,'x');if(a){row('crit'+'',`—`);o.pop();o.push(`<div class="r"><span>f′(x)</span><b>${a}</b></div>`);
-      const b=deriv(math.parse(a.replace(/²/g,'^2').replace(/³/g,'^3').replace(/·/g,'*').replace(/π/g,'pi')),'x');if(b)o.push(`<div class="r"><span>f″(x)</span><b>${b}</b></div>`)}
+    const a=deriv(st.node,'x');if(a){row('crit'+'',`—`);o.pop();o.push(`<div class="r"><span>f′(x)</span><b>${esc(a)}</b></div>`);
+      const b=deriv(math.parse(a.replace(/²/g,'^2').replace(/³/g,'^3').replace(/·/g,'*').replace(/π/g,'pi')),'x');if(b)o.push(`<div class="r"><span>f″(x)</span><b>${esc(b)}</b></div>`)}
     o.push(rcBtn());
     
     
@@ -422,7 +423,7 @@ function analyze(){
     if(/exp\s*\(\s*-/.test(st.rhs))ty=t('gauss');
     row('type',ty);
     const gx=deriv(st.node,'x'),gy=deriv(st.node,'y');
-    if(gx)o.push(`<div class="r"><span>∂f/∂x</span><b>${gx}</b></div>`);if(gy)o.push(`<div class="r"><span>∂f/∂y</span><b>${gy}</b></div>`);
+    if(gx)o.push(`<div class="r"><span>∂f/∂x</span><b>${esc(gx)}</b></div>`);if(gy)o.push(`<div class="r"><span>∂f/∂y</span><b>${esc(gy)}</b></div>`);
     if(gx&&gy)row('grad',`∇f = (${gx}, ${gy})`);
     o.push(rcBtn());
     }
@@ -432,7 +433,9 @@ function analyze(){
 function buildSliders(){const box=$('#sl');box.innerHTML='';if(!st||!st.syms||!st.syms.length)return;
   box.insertAdjacentHTML('beforeend',`<h2>${t('params')}</h2>`);
   st.syms.forEach(s=>{const d=document.createElement('div');d.className='sl';
-    d.innerHTML=`<i>${s}</i><input type="range" min="-${Math.max(5,Math.ceil(Math.abs(P[s])*2))}" max="${Math.max(5,Math.ceil(Math.abs(P[s])*2))}" step="${Math.abs(P[s])>20?1:.1}" value="${P[s]}" aria-label="${s}"><output>${P[s]}</output>`;
+    if(!Number.isFinite(+P[s]))P[s]=1;P[s]=+P[s];const lim=Math.max(5,Math.ceil(Math.abs(P[s])*2));
+    const lb=document.createElement('i'),rg=document.createElement('input'),ou=document.createElement('output');lb.textContent=s;
+    rg.type='range';rg.min=-lim;rg.max=lim;rg.step=Math.abs(P[s])>20?1:.1;rg.value=P[s];rg.setAttribute('aria-label',s);ou.textContent=P[s];d.append(lb,rg,ou);
     d.querySelector('input').oninput=e=>{P[s]=+e.target.value;d.querySelector('output').textContent=P[s];schedule(true)};box.append(d)})}
 
 /* ---------- three.js scene ---------- */
@@ -930,16 +933,27 @@ function initUrlParams() {
   try {
     const params = new URLSearchParams(window.location.search);
     const hash = window.location.hash ? new URLSearchParams(window.location.hash.slice(1)) : null;
-    const eq = params.get('eq') || (hash && hash.get('eq'));
+    const eqRaw = params.get('eq') || (hash && hash.get('eq'));
+    if (!eqRaw) return;
+    // Cap length and strip control characters from untrusted shared input
+    const eq = String(eqRaw).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 500);
     if (!eq) return;
 
     const m = params.get('m') || (hash && hash.get('m'));
     const pStr = params.get('p') || (hash && hash.get('p'));
-    if (pStr) {
+    if (pStr && pStr.length <= 2000) {
       try {
         const parsedP = JSON.parse(pStr);
-        if (typeof parsedP === 'object' && parsedP !== null) {
-          P = parsedP;
+        if (typeof parsedP === 'object' && parsedP !== null && !Array.isArray(parsedP)) {
+          // Only accept identifier keys with finite numeric values (blocks injected HTML/script payloads)
+          const safeP = {};
+          Object.keys(parsedP).slice(0, 26).forEach(k => {
+            const v = Number(parsedP[k]);
+            if (/^[A-Za-z_]\w{0,15}$/.test(k) && k !== '__proto__' && Number.isFinite(v)) {
+              safeP[k] = Math.max(-1e6, Math.min(1e6, v));
+            }
+          });
+          P = safeP;
         }
       } catch (e) {}
     }
@@ -1164,14 +1178,15 @@ function getSavedEquations(userId) {
   if (!userId) return [];
   try {
     const raw = localStorage.getItem(`calcvisual_eqs_${userId}`);
-    return raw ? JSON.parse(raw) : [];
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.filter(i => i && typeof i.eq === 'string' && i.eq.length <= 500) : [];
   } catch (e) {
     return [];
   }
 }
 
 function saveUserEquation(userId, eq) {
-  if (!userId || !eq) return;
+  if (!userId || !eq || typeof eq !== 'string' || eq.length > 500) return;
   const list = getSavedEquations(userId).filter(item => item.eq !== eq);
   list.unshift({ eq, savedAt: new Date().toISOString() });
   try {
@@ -1338,7 +1353,7 @@ loginForm.onsubmit = async e => {
 
 signupForm.onsubmit = async e => {
   e.preventDefault();
-  const name = document.getElementById('signupName').value.trim();
+  const name = document.getElementById('signupName').value.trim().replace(/[<>]/g, '').slice(0, 80);
   const email = document.getElementById('signupEmail').value.trim();
   const password = document.getElementById('signupPassword').value;
   const submitBtn = document.getElementById('signupSubmitBtn');
