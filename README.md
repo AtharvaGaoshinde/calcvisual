@@ -2,7 +2,7 @@
 
 An interactive math visualizer and scientific calculator that runs in one HTML file. Type an equation and it is drawn in 2D or 3D as you type, with a live analysis of derivatives, gradients, divergence, curl, and critical points. It is built for students: it works on phones, tablets and PCs, with pinch zoom, a draggable calculator panel, and a symbol row for hard-to-type characters.
 
-Open `index.html` in a browser. There is no build step. It needs an internet connection the first time to load three.js and math.js from a CDN.
+The site is a prebuilt static bundle (`index.html`, `assets/`, `engine.js`) with three.js and math.js served locally from `vendor/`, so no CDN is needed.
 
 ## What you can plot
 
@@ -31,7 +31,6 @@ Extra letters in an equation, such as `c` in `y=x^2+c`, become sliders. A plane 
 - **Color & Plane**: Fills surfaces with color heatmaps or slices 3D equations along XY, XZ, or YZ planes.
 - **Share Links**: Generates instant shareable URLs with equation parameters in query strings for 1-click sharing.
 - **Export Image**: Captures and downloads high-resolution PNG snapshots of 2D graphs and 3D surface visualizations.
-- **User Accounts & Bookmarks**: Secure user login and password management via Netlify Identity to save favorite equations.
 
 Pick a demo from the **Demos** menu or the home page: Mandelbrot set, Lorenz attractor, vector field flow, Gaussian surface, Möbius strip, Torus surface, Monkey saddle, Trefoil knot, Bessel ripple wave, Rose curve, Julia set, Vortex flow, wave interference, 3D saddle surface, and ODE slope field.
 

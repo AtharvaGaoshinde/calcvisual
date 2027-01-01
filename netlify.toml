@@ -1,6 +1,14 @@
 [build]
   publish = "."
 
+# The dashboard-installed "netlify-purge-cloudflare-on-deploy" plugin fails the
+# whole build when these are unset. The site is not behind Cloudflare, so these
+# placeholders let the build pass; the purge step then just logs a warning.
+# Uninstall that plugin in the Netlify UI and delete this block.
+[build.environment]
+  CLOUDFLARE_ZONE_ID = "none"
+  CLOUDFLARE_API_TOKEN = "none"
+
 [[headers]]
   for = "/*"
   [headers.values]
